@@ -80,7 +80,8 @@ internal static class DialogueManagerWrapper
     /// Gets the singleton GodotObject instance of DialogueManager.
     /// </summary>
     public static GodotObject Instance =>
-        (GodotObject)DialogueManagerWrapper._instanceMethodInfo.Invoke(null, DialogueManagerWrapper._instanceParameters)!;
+        (GodotObject)(DialogueManagerWrapper._instanceMethodInfo.Invoke(null, DialogueManagerWrapper._instanceParameters)
+            ?? throw new InvalidOperationException("DialogueManager.Instance returned 'null'"));
 
     private static readonly EventInfo _dialogueStartedEventInfo;
     private static readonly Dictionary<Action<Resource>, Delegate> _dialogueStartedDelegates = [];
@@ -206,7 +207,8 @@ internal static class DialogueManagerWrapper
         DialogueManagerWrapper._showDialogueBalloonParameters[0] = resource;
         DialogueManagerWrapper._showDialogueBalloonParameters[1] = key;
         DialogueManagerWrapper._showDialogueBalloonParameters[2] = extraGameStates;
-        return (Node)DialogueManagerWrapper._showDialogueBalloonMethodInfo.Invoke(null, DialogueManagerWrapper._showDialogueBalloonParameters)!;
+        return (Node)(DialogueManagerWrapper._showDialogueBalloonMethodInfo.Invoke(null, DialogueManagerWrapper._showDialogueBalloonParameters)
+            ?? throw new InvalidOperationException("DialogueManager.ShowDialogueBalloon returned 'null'"));
     }
 
     /// <summary>
@@ -216,9 +218,10 @@ internal static class DialogueManagerWrapper
     {
         DialogueManagerWrapper._getNextDialogueLineParameters[0] = resource;
         DialogueManagerWrapper._getNextDialogueLineParameters[1] = key;
-        return ((Task<dynamic?>)DialogueManagerWrapper._getNextDialogueLineMethodInfo
-            .Invoke(null, DialogueManagerWrapper._getNextDialogueLineParameters)!)
-            .ContinueWith(DialogueManagerWrapper.ToDialogueLineWrapper);
+        return ((Task<dynamic?>?)DialogueManagerWrapper._getNextDialogueLineMethodInfo
+            .Invoke(null, DialogueManagerWrapper._getNextDialogueLineParameters))
+            ?.ContinueWith(DialogueManagerWrapper.ToDialogueLineWrapper)
+                ?? Task.FromException<DialogueLineWrapper?>(new InvalidOperationException("DialogueManager.GetNextDialogueLine returned 'null'"));
     }
 
     /// <summary>

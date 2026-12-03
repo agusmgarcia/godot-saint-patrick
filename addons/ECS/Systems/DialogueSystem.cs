@@ -154,7 +154,7 @@ public abstract partial class DialogueSystem : Node
 
             dialogue.Initiator.Idle();
 
-            base.RemoveChild(dialogue);
+            Callable.From(() => base.RemoveChild(dialogue)).CallDeferred();
         }
     }
 

@@ -6,37 +6,29 @@ namespace ECS.Components;
 /// <summary>
 /// Dialogue that auto-advances lines on a timed delay without player input.
 /// </summary>
-public partial class NonInteractiveDialogue : Dialogue
+public partial class NonInteractiveDialogue : DialogueManagerDialogue
 {
     private double _delay = 0;
     private string _nextId = string.Empty;
     private bool _canPassTags = false;
-    private Dictionary<string, int>? _tags;
 
     /// <inheritdoc/>
     public override void _EnterTree()
     {
         base._EnterTree();
 
-        DialogueManagerWrapper.PassedCue += this.OnPassedCue;
-
         this._delay = 0;
         this._nextId = string.Empty;
         this._canPassTags = false;
-        this._tags = base.Resource.Get("cues")
-            .AsGodotDictionary<string, string>()
-            .ToDictionary(x => x.Key, x => x.Value.ToInt());
     }
 
-    private void OnPassedCue(string tag)
+    /// <inheritdoc/>
+    protected override void OnPassedCue(string tag)
     {
         if (!this._canPassTags)
             return;
 
-        if (!(this._tags?.ContainsKey(tag) ?? false))
-            return;
-
-        this.PassTag(tag);
+        base.OnPassedCue(tag);
     }
 
     /// <inheritdoc/>
@@ -75,12 +67,9 @@ public partial class NonInteractiveDialogue : Dialogue
     /// <inheritdoc/>
     public override void _ExitTree()
     {
-        this._tags = null;
         this._canPassTags = false;
         this._nextId = string.Empty;
         this._delay = 0;
-
-        DialogueManagerWrapper.PassedCue -= this.OnPassedCue;
 
         base._ExitTree();
     }

@@ -129,8 +129,8 @@ public sealed partial class HumanVelocity : Velocity
             new Vector3(direction.X, 0f, direction.Z),
             this.RunAcceleration * ((this._humanDrunk?.Value ?? false) ? this.RunAccelerationDrunkFactor : 1),
             this.RunAngularAcceleration * ((this._humanDrunk?.Value ?? false) ? this.RunAccelerationDrunkFactor : 1),
-            this.RunMaxSpeed,
-            this.RunMaxAngularSpeed);
+            maxSpeed: this.RunMaxSpeed,
+            maxAngularSpeed: this.RunMaxAngularSpeed);
 
     /// <summary>
     /// Accelerates the human in direction at walk speed, applying drunk factor.
@@ -140,8 +140,8 @@ public sealed partial class HumanVelocity : Velocity
             new Vector3(direction.X, 0f, direction.Z),
             this.WalkAcceleration * ((this._humanDrunk?.Value ?? false) ? this.WalkAccelerationDrunkFactor : 1),
             this.WalkAngularAcceleration * ((this._humanDrunk?.Value ?? false) ? this.WalkAccelerationDrunkFactor : 1),
-            this.WalkMaxSpeed,
-            this.WalkMaxAngularSpeed);
+            maxSpeed: this.WalkMaxSpeed,
+            maxAngularSpeed: this.WalkMaxAngularSpeed);
 
     /// <summary>
     /// Decelerates the human using Deceleration, applying the drunk factor.
@@ -149,9 +149,9 @@ public sealed partial class HumanVelocity : Velocity
     public void Decelerate(in Vector3 lookAt) =>
         base.Decelerate(
             this.Deceleration * ((this._humanDrunk?.Value ?? false) ? this.DecelerationDrunkFactor : 1),
-            lookAt,
             this.DecelerationAngularAcceleration * ((this._humanDrunk?.Value ?? false) ? this.DecelerationDrunkFactor : 1),
-            this.DecelerationMaxAngularSpeed);
+            lookAt,
+            maxAngularSpeed: this.DecelerationMaxAngularSpeed);
 
     private void OnHumanDrunkTracked(HumanDrunk humanDrunk) =>
         this._humanDrunk = humanDrunk;

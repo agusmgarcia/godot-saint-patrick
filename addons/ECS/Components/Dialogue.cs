@@ -9,8 +9,6 @@ namespace ECS.Components;
 /// </summary>
 public abstract partial class Dialogue : Node
 {
-    private static readonly Dictionary<Node, uint> _NODE_REGISTER_COUNT = [];
-
     /// <summary>
     /// Fired each time the current line changes, including Started, Valid dialogue lines, and Ended.
     /// </summary>
@@ -67,26 +65,15 @@ public abstract partial class Dialogue : Node
     {
         base._EnterTree();
 
+        base.Owner = base.GetParent();
+
         this._passedTags.Clear();
-        this.CurrentLine = new() { Speaker = this.Initiator, Listeners = this.Targets, Text = string.Empty };
-
-        Dialogue.RegisterStateContext(this.Initiator);
-
-        foreach (var target in this.Targets)
-            Dialogue.RegisterStateContext(target);
-    }
-
-    private static void RegisterStateContext(IDialogable dialogable)
-    {
-        if (dialogable is not Node node)
-            return;
-
-        var count = Dialogue._NODE_REGISTER_COUNT.GetValueOrDefault(node);
-        if (count++ == 0)
+        this.CurrentLine = new()
         {
-            Dialogue._NODE_REGISTER_COUNT.Add(node, count);
-            DialogueManagerWrapper.Instance.Call("register_state_context", node.Name, node);
-        }
+            Speaker = this.Initiator,
+            Listeners = this.Targets,
+            Text = string.Empty
+        };
     }
 
     /// <summary>
@@ -98,29 +85,13 @@ public abstract partial class Dialogue : Node
         this.TagPassed?.Invoke(tag);
     }
 
-    private static void UnregisterStateContext(IDialogable dialogable)
-    {
-        if (dialogable is not Node node)
-            return;
-
-        var count = Dialogue._NODE_REGISTER_COUNT.GetValueOrDefault(node);
-        if (--count == 0)
-        {
-            DialogueManagerWrapper.Instance.Call("unregister_state_context", node.Name);
-            Dialogue._NODE_REGISTER_COUNT.Remove(node);
-        }
-    }
-
     /// <inheritdoc/>
     public override void _ExitTree()
     {
-        foreach (var target in this.Targets)
-            Dialogue.UnregisterStateContext(target);
-
-        Dialogue.UnregisterStateContext(this.Initiator);
-
         this.CurrentLine = null;
         this._passedTags.Clear();
+
+        base.Owner = null;
 
         base._ExitTree();
     }
