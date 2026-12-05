@@ -10,12 +10,25 @@ namespace ECS.Components;
 public partial class AutoTransformAnimationPlayer : AnimationPlayer
 {
     /// <summary>
+    /// Raised whenever <see cref="Duration"/> is changed, carrying the new blend duration in seconds.
+    /// </summary>
+    public event Action<float>? DurationChanged;
+
+    /// <summary>
     /// Time in seconds for the model to fully blend from its current to the target transform.
     /// </summary>
     [Export(PropertyHint.Range, "0,100,or_greater,hide_control,suffix:s")]
-    public float Duration { get; private set; }
+    public float Duration
+    {
+        get;
+        set
+        {
+            field = value;
+            this.DurationChanged?.Invoke(field);
+        }
+    }
 
-    private ModelHandler? _modelHandler;
+    private ModelSwitcher? _modelSwitcher;
 
     private Node3D? _model;
     private Vector3 _startPosition;
@@ -25,13 +38,13 @@ public partial class AutoTransformAnimationPlayer : AnimationPlayer
     private float _elapsed;
 
     /// <summary>
-    /// Initialises the player and subscribes to the sibling <see cref="ModelHandler"/>.
+    /// Initialises the player and subscribes to the sibling <see cref="ModelSwitcher"/>.
     /// </summary>
     public AutoTransformAnimationPlayer()
     {
-        this.TrackSiblings<ModelHandler>(
-            this.OnModelHandlerTracked,
-            this.OnModelHandlerUntracked,
+        this.TrackSiblings<ModelSwitcher>(
+            this.OnModelSwitcherTracked,
+            this.OnModelSwitcherUntracked,
             unique: true);
     }
 
@@ -57,11 +70,11 @@ public partial class AutoTransformAnimationPlayer : AnimationPlayer
         this.OnAnimationStarted(base.CurrentAnimation);
     }
 
-    private void OnModelHandlerTracked(ModelHandler modelHandler)
+    private void OnModelSwitcherTracked(ModelSwitcher modelSwitcher)
     {
-        this._modelHandler = modelHandler;
-        this._modelHandler.ModelChanged += this.OnModelChanged;
-        this.OnModelChanged(this._modelHandler.Model);
+        this._modelSwitcher = modelSwitcher;
+        this._modelSwitcher.ModelChanged += this.OnModelChanged;
+        this.OnModelChanged(this._modelSwitcher.Model);
     }
 
     private void OnAnimationStarted(StringName animationName)
@@ -115,11 +128,11 @@ public partial class AutoTransformAnimationPlayer : AnimationPlayer
         this._startPosition = this._model?.Position ?? Vector3.Zero;
     }
 
-    private void OnModelHandlerUntracked(ModelHandler modelHandler)
+    private void OnModelSwitcherUntracked(ModelSwitcher modelSwitcher)
     {
-        this.OnModelChanged(modelHandler.Model);
-        modelHandler.ModelChanged -= this.OnModelChanged;
-        this._modelHandler = null;
+        this.OnModelChanged(modelSwitcher.Model);
+        modelSwitcher.ModelChanged -= this.OnModelChanged;
+        this._modelSwitcher = null;
     }
 
     /// <inheritdoc/>

@@ -1,7 +1,4 @@
-#pragma warning disable CS8600
-#pragma warning disable CS8603
-#pragma warning disable CS8618
-#pragma warning disable CS8625
+#pragma warning disable
 using Godot;
 using Godot.Collections;
 using System;
@@ -97,7 +94,7 @@ namespace DialogueManagerRuntime
         {
             if (IsInstanceValid(DialogueResource) && !string.IsNullOrEmpty(DialogueCue))
             {
-                DialogueBalloon = StartDialogue(DialogueResource, DialogueCue, new Array<Variant> { new Dictionary { { "actionable", this } }, Owner });
+                DialogueBalloon = StartDialogue(DialogueResource, DialogueCue, [new Dictionary { { "actionable", this } }, Owner]);
             }
             EmitSignal(SignalName.Actioned);
         }
@@ -143,7 +140,4 @@ namespace DialogueManagerRuntime
         #endregion
     }
 }
-#pragma warning restore CS8625
-#pragma warning restore CS8618
-#pragma warning restore CS8603
-#pragma warning restore CS8600
+#pragma warning restore

@@ -5,7 +5,7 @@ using Godot;
 namespace ECS.Components;
 
 /// <summary>
-/// // TODO: document this.
+/// Base class for dialogues driven by DialogueManager, registering state contexts for participants and routing cue events to the active dialogue resource.
 /// </summary>
 public abstract partial class DialogueManagerDialogue : Dialogue
 {
@@ -43,7 +43,7 @@ public abstract partial class DialogueManagerDialogue : Dialogue
     }
 
     /// <summary>
-    /// // TODO: document this.
+    /// Called when DialogueManager passes a cue; forwards <paramref name="tag"/> to the base dialogue only if it belongs to this resource's cue set.
     /// </summary>
     protected virtual void OnPassedCue(string tag)
     {

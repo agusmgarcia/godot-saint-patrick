@@ -1,4 +1,4 @@
-#pragma warning disable CS8603
+#pragma warning disable
 using Godot;
 using Godot.Collections;
 
@@ -86,4 +86,4 @@ namespace DialogueManagerRuntime
         #endregion
     }
 }
-#pragma warning disable CS8603
+#pragma warning restore
